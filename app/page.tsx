@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Activity, ArrowDownToLine, Droplets, Gauge, Waves, ShieldCheck, Clock3, FlaskConical, RotateCcw, Info, ChevronDown } from "lucide-react";
+import { Activity, ArrowDownToLine, Droplets, Gauge, Waves, ShieldCheck, Clock3, FlaskConical, RotateCcw, Info } from "lucide-react";
 
 const clamp = (n:number,min:number,max:number)=>Math.min(max,Math.max(min,n));
 function fmt(n:number,d=0){return n.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});}
@@ -27,7 +27,7 @@ export default function Home(){
  }
  return <main className="shell">
   <aside className="sidebar"><div className="brand"><span className="brand-icon"><Droplets size={22}/></span><span>Aqua<span className="brand-light">Sense</span><small>WATER INTELLIGENCE</small></span></div>
-   <div className="workspace-label">WORKSPACE</div>{["Overview","Live simulator","Mathematical model","Scenario analysis"].map((x,i)=><button key={x} onClick={()=>setTab(x)} className={tab===x?"nav active":"nav"}>{[<Gauge/>,<Activity/>,<FlaskConical/>,<Waves/>][i]}{x}</button>)}
+   <div className="workspace-label">WORKSPACE</div>{["Overview","Live simulator","Mathematical model","Scenario analysis"].map((x,i)=><button key={x} onClick={()=>setTab(x)} className={tab===x?"nav active":"nav"}>{[<Gauge key="overview"/>,<Activity key="simulator"/>,<FlaskConical key="math"/>,<Waves key="scenario"/>][i]}{x}</button>)}
    <div className="sidebar-bottom"><div className="status-dot"/><div><b>Simulation engine</b><small>Ready · Model v1.0</small></div></div>
   </aside>
   <section className="main"><header className="topbar"><div><div className="eyebrow">WATER MANAGEMENT / {tab.toUpperCase()}</div><h1>{tab==="Overview"?"System overview":tab}</h1><p>Monitor capacity, model filling behaviour, and prevent overflow.</p></div><div className="top-actions"><span className="mode-pill"><span/> SIMULATION MODE</span><button className="icon-btn" onClick={downloadReport} title="Download report"><ArrowDownToLine size={18}/></button><div className="avatar">HN</div></div></header>
@@ -46,7 +46,7 @@ export default function Home(){
      <div className="chart-insight"><div className="insight-icon"><Activity size={17}/></div><div><b>Projection insight</b><p>{rate===0?"No water enters the tank, so the level remains constant.":minutes<=duration?"At the current rate, the tank reaches capacity within this projection window.": "At the current rate, the tank is projected to remain below capacity for this time window."}</p></div></div>
     </section>
     <section className="panel controls-panel"><div className="panel-heading"><div><span className="section-kicker">MODEL INPUTS</span><h2>Simulation controls</h2><p>Adjust the operating conditions.</p></div><button className="reset-btn" onClick={()=>{setCapacity(2000);setLevel(840);setRate(24);setThreshold(90);setDuration(60);setRunning(false)}}><RotateCcw size={14}/> Reset</button></div>
-     <Control label="Tank capacity" value={capacity} unit="L" min={500} max={10000} step={100} onChange={setCapacity} />
+     <Control label="Tank capacity" value={capacity} unit="L" min={500} max={10000} step={100} onChange={(n)=>{setCapacity(n);setLevel(v=>Math.min(v,n));}} />
      <Control label="Current water level" value={level} unit="L" min={0} max={capacity} step={10} onChange={setLevel}/>
      <Control label="Inflow rate" value={rate} unit="L/min" min={0} max={200} step={1} onChange={setRate}/>
      <Control label="Safety alert threshold" value={threshold} unit="%" min={50} max={99} step={1} onChange={setThreshold}/>
