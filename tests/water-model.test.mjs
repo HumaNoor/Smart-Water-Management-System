@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {waterLevel,timeToFull,fillPercentage,ivtConditions} from "../lib/water-model.mjs";
+import {waterLevel,timeToFull,fillPercentage,ivtConditions,advanceWaterLevel} from "../lib/water-model.mjs";
 test("linear model calculates water level",()=>assert.equal(waterLevel(400,20,10),600));
 test("time to full uses remaining volume divided by rate",()=>assert.equal(timeToFull(1000,400,20),30));
 test("already full tank has zero time remaining",()=>assert.equal(timeToFull(1000,1000,20),0));
@@ -9,3 +9,5 @@ test("fill percentage is capped at 100",()=>assert.equal(fillPercentage(1000,120
 test("invalid negative rate is rejected",()=>assert.throws(()=>waterLevel(100, -1, 2),RangeError));
 test("IVT condition detects a capacity crossing",()=>assert.deepEqual(ivtConditions(400,20,30,1000),{continuous:true,crossesCapacity:true,endLevel:1000}));
 test("IVT condition does not claim crossing too early",()=>assert.equal(ivtConditions(400,20,10,1000).crossesCapacity,false));
+test("simulation advances by inflow rate per elapsed second",()=>assert.equal(advanceWaterLevel(400,60,1,1000),401));
+test("simulation never exceeds physical tank capacity",()=>assert.equal(advanceWaterLevel(990,120,10,1000),1000));
